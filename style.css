@@ -125,3 +125,10 @@ output{text-align:right}
  .sheet input{min-width:0}
  .roadmap div{font-size:.88em}
 }
+
+.listen{display:none}
+.needs-audio .main-menu .listen{display:flex;align-items:center;gap:.55em;padding:0 .9em;font:.82em Rush;color:var(--ink);background:var(--yellow);border-radius:.3em;box-shadow:0 .16em var(--ink);transform:skew(-8deg)}
+.music-files{margin-top:1.25em;padding-top:1em;border-top:2px dashed #98a6ba;display:flex;align-items:center;gap:1em}
+.music-files button{background:var(--white);border:2px solid var(--ink);border-radius:.28em;padding:.59em .81em;white-space:nowrap;font:.95em Rush;box-shadow:0 .15em var(--ink)}
+.music-files button:first-of-type,.music-files button:hover{background:var(--yellow)}
+.music-files small{font:.84em/1.35 Body}

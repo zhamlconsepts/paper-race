@@ -42,6 +42,10 @@ export const hues=['#ed9516','#e23f25','#803ad7','#00a786','#1473d8']
 export const models=['Vector 07','Falcon GT','Comet RS','Apex M5','Strada S','Jet X']
 export const schemes=['Circuit','Cyber Neon','Desert Camo','Volcano Magma','Golden Royal','Ice Frost','Forest Tiger']
 const phrases={
+ listen:['Play music','Musiqani yoqish','Включить музыку'],
+ chooseMusic:['Choose MP3s','MP3 tanlash','Выбрать MP3'],
+ defaultMusic:['Game music','O‘yin musiqasi','Музыка игры'],
+ deviceMusic:['Play from this device for this session.','Fayllar faqat shu oynada ijro etiladi.','Файлы играют только в этой вкладке.'],
  setup:['Race setup','Poyga sozlamalari','Настройка гонки'],
  drivers:['Players','O‘yinchilar','Игроки'],solo:['1 player','1 kishi','1 игрок'],duo:['2 players','2 kishi','2 игрока'],
  rules:['Race mode','Poyga rejimi','Режим гонки'],classic:['Classic','Klassik','Классика'],eliminate:['Knockout','Saralash','На выбывание'],
@@ -143,10 +147,15 @@ export function controls(){
 export function panel(title,html){
  return `<div class="veil"><section class="sheet"><header>${square('back')}<h2>${t(title)}</h2></header>${html}</section></div>`
 }
-export function options(){
+export function options(localCount=0){
  return panel('options',`<h3>${t('language')}</h3><div class="radios">${['English','O‘zbekcha','Русский'].map((l,i)=>`<button data-do="lang" data-i="${i}" aria-pressed="${pref.lang===i}">${l}</button>`).join('')}</div>
  <div class="sound-title"><h3>${t('sound')}</h3>${square('sound',pref.muted?'mute':'sound')}</div>
- ${['music','game','effects','motor'].filter(k=>k!=='music'||PLAYLIST.length).map(k=>`<label><span>${t(k)}</span><input type="range" min="0" max="100" data-key="${k}" value="${pref[k]}"><output>${pref[k]}%</output></label>`).join('')}`)
+ ${['music','game','effects','motor'].map(k=>`<label><span>${t(k)}</span><input type="range" min="0" max="100" data-key="${k}" value="${pref[k]}"><output>${pref[k]}%</output></label>`).join('')}
+ <div class="music-files">
+  <input id="music-files" type="file" multiple accept=".mp3,audio/mpeg" hidden>
+  <button data-do="chooseMusic">${t('chooseMusic')}${localCount?' · '+localCount:''}</button>
+  ${localCount?`<button data-do="defaultMusic">${t('defaultMusic')}</button>`:`<small>${t('deviceMusic')}</small>`}
+ </div>`)
 }
 export function soon(){
  return panel('upcoming',`<p class="goal">${icon('trophy')}${t('goal')}</p><div class="roadmap">${['coins','rating','online','phone','physics'].map(k=>`<div>${icon(k==='rating'?'trophy':k)}${t(k)}</div>`).join('')}</div>`)

@@ -6,7 +6,7 @@
 
 Node.js 22 yoki 24 bilan `npm ci` orqali bog‘liqliklarni o‘rnating. `npm run build:web` Vercel uchun `dist` papkasini tayyorlaydi. `vercel.json` yig‘ish buyrug‘i va chiqish papkasini belgilaydi. Vercel’da [paper-race](https://github.com/zhamlconsepts/paper-race) repozitoriysini asosiy papkasidan import qiling. Muhit o‘zgaruvchilari kerak emas.
 
-`npm run build` oflayn o‘yin uchun `game.js` va mustaqil `Paper Rush.html` faylini yaratadi. Mahalliy MP3 fayllar ixtiyoriy. Ular Git va veb-yig‘ilmaga kiritilmaydi.
+`npm run build` oflayn o‘yin uchun `game.js` va mustaqil `Paper Rush.html` faylini yaratadi. `music` papkasidagi shaxsiy MP3 fayllar ixtiyoriy. Ular Git va veb-yig‘ilmaga kiritilmaydi.
 
 ## O‘ynash
 
@@ -70,9 +70,13 @@ Har davrada yo‘l uzunligiga qarab 12–22 qator, har qatorda uch xil bonus bor
 
 ## Musiqa va sozlamalar
 
-Veb-nusxada motor va o‘yin effektlari ishlaydi. Oflayn nusxaga musiqa qo‘shish uchun foydalanishga ruxsatingiz bor MP3 fayllarni `music` papkasiga joylab, `npm run build` buyrug‘ini qayta bajaring. Birinchi trek bosh menyu uchun, qolganlari poyga uchun ishlatiladi.
+[Veb-nusxada](https://paper-race-inky.vercel.app/) menyu uchun bitta, poyga uchun ikkita original trek bor. Brauzer avtomatik ijroni to‘xtatsa, **Musiqani yoqish** tugmasini bosing. Poyga boshlangach, treklar navbat bilan yangraydi.
 
-Sozlamalarda mavjud bo‘lsa musiqa, o‘yin ovozi, effektlar va motor balandligini foizda o‘zgartiring. O‘yin ovozi effektlar va motorni birgalikda boshqaradi. Til, ovoz, mashg‘ulot holati va rekord brauzerning mahalliy xotirasida saqlanadi. Boshqa brauzer, profil yoki boshqa manzildagi HTML faylida natijalar alohida bo‘lishi mumkin.
+**Sozlamalar → MP3 tanlash** orqali o‘z fayllaringizni tinglashingiz mumkin. Ular serverga yuborilmaydi va sahifani yangilaguncha ijro etiladi. Birinchi trek menyuda, qolganlari poygada yangraydi. Bitta trek tanlasangiz, u ikkala joyda ham takrorlanadi. Standart treklarga qaytish uchun **O‘yin musiqasi** tugmasini bosing.
+
+Oflayn nusxada o‘z musiqangizni doimiy ishlatish uchun MP3 fayllarni `music` papkasiga joylab, `npm run build` buyrug‘ini qayta bajaring. U yerda MP3 bo‘lmasa, o‘yin `soundtrack` papkasidagi uchta trekdan foydalanadi.
+
+Sozlamalarda musiqa, o‘yin ovozi, effektlar va motor balandligini foizda o‘zgartiring. O‘yin ovozi effektlar va motorni birgalikda boshqaradi. Til, ovoz, mashg‘ulot holati va rekord brauzerning mahalliy xotirasida saqlanadi. Boshqa brauzer, profil yoki boshqa manzildagi HTML faylida natijalar alohida bo‘lishi mumkin.
 
 ## Dasturchi uchun
 
@@ -87,4 +91,4 @@ Node.js muhitida bog‘liqliklarni o‘rnatish uchun `npm ci`, o‘yinni yig‘i
 - `src/track.js`, `src/race.js` va `src/practice.js` trassa, fizika, bonuslar va mashg‘ulotni boshqaradi.
 - `src/model.js`, `src/geometry.js`, `src/room.js`, `src/venues.js`, `src/camera.js`, `src/motion.js` va `src/renderer.js` modellar, manzaralar, trassa, kamera va animatsiyalarni yaratadi.
 - `src/main.js`, `src/ui.js`, `style.css` va `race.css` menyular, tillar va boshqaruvni belgilaydi.
-- `src/audio.js` mahalliy MP3 fayllar va sakkizta tayyor ovoz effektini ijro etadi.
+- `src/audio.js` menyu va poyga musiqasi, mahalliy MP3 fayllar va sakkizta tayyor ovoz effektini ijro etadi.

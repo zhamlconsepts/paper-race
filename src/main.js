@@ -3,7 +3,7 @@ import {skins} from './model'
 import {Race,clamp,capacity} from './race'
 import {Practice} from './practice'
 import {resize,showGarage,showRace,clearWorld,renderGarage,renderRace,performanceCheck} from './renderer'
-import {sound,runMotor,motorTest,quiet,musicScene,musicTick,audioSettings} from './audio'
+import {sound,runMotor,motorTest,quiet,musicScene,musicTick,audioSettings,localTrackCount,setLocalTracks} from './audio'
 
 const $=id=>document.getElementById(id)
 const game=$('game'),view=$('view'),overlay=$('overlay'),utilities=$('utilities')
@@ -13,7 +13,8 @@ const selections=[{model:0,skin:0},{model:1,skin:3}]
 let trained=read('tutorial','')==='done',lastLesson=-1,courseMap
 function tools(){
  document.documentElement.lang=langs[pref.lang]
- utilities.innerHTML=mode==='race'?square('pause'):square('sound',pref.muted?'mute':'sound')+square('full',document.fullscreenElement?'small':'full')
+ const listen=mode==='menu'?`<button class="listen" data-do="listen">${icon('play')}${t('listen')}</button>`:''
+ utilities.innerHTML=mode==='race'?square('pause'):listen+square('sound',pref.muted?'mute':'sound')+square('full',document.fullscreenElement?'small':'full')
  utilities.hidden=['results','setup'].includes(mode)
 }
 function release(){
@@ -33,7 +34,7 @@ function configure(){
 }
 function modalView(name){
  modal=name
- if(name==='options')overlay.innerHTML=options()
+ if(name==='options')overlay.innerHTML=options(localTrackCount())
  else if(name==='about')overlay.innerHTML=about()
  else if(name==='soon')overlay.innerHTML=soon()
  else if(name==='pause'){
@@ -284,8 +285,11 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 function handle(action,i=0,player=0){
- if(!['use','sound','fireBack','cycle','forward','backward'].includes(action))sound('paper',.6,1.31)
+ if(!['use','sound','listen','chooseMusic','defaultMusic','fireBack','cycle','forward','backward'].includes(action))sound('paper',.6,1.31)
  switch(action){
+  case 'listen':audioSettings();break
+  case 'chooseMusic':$('music-files').click();break
+  case 'defaultMusic':setLocalTracks([]);modalView('options');break
   case 'start':case 'setup':configure();break
   case 'course':case 'grade':case 'count':case 'rule':{
    const top=view.querySelector('.setup-sheet').scrollTop
@@ -363,6 +367,10 @@ game.addEventListener('input',e=>{
  audioSettings()
 })
 game.addEventListener('change',e=>{
+ if(e.target.id==='music-files'){
+  if(e.target.files.length){setLocalTracks(e.target.files);modalView('options')}
+  return
+ }
  if(e.target.dataset.key==='motor')motorTest();else if(e.target.dataset.key!=='music')sound('pickup',.6)
 })
 game.addEventListener('pointerdown',e=>{
@@ -415,7 +423,7 @@ document.addEventListener('keydown',e=>{
  }
  if(mode==='paint'&&delta){paint((selections[driver].skin+schemes.length+delta)%schemes.length);e.preventDefault();return}
  const root=modal||mode==='results'?overlay:view
- const buttons=[...root.querySelectorAll('nav button, .setup-grid button, .radios button, label input, .sound-title button, .palette .tab')]
+ const buttons=[...root.querySelectorAll('nav button, .setup-grid button, .radios button, label input, .sound-title button, .music-files button, .palette .tab')]
  if(delta&&buttons.length){
   let current=buttons.indexOf(document.activeElement)
   buttons[current===-1?(delta>0?0:buttons.length-1):(current+delta+buttons.length)%buttons.length].focus()

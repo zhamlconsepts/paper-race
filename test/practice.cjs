@@ -24,6 +24,7 @@ const assert=require('node:assert/strict')
   await page.goto(pathToFileURL(path.resolve('index.html')).href)
   await page.waitForTimeout(1400)
   const files=fs.existsSync('music')?fs.readdirSync('music').filter(f=>/\.mp3$/i.test(f)):[]
+  if(!files.length)files.push('menu.mp3','race.mp3','sprint.mp3')
   const intro=files.includes('Official (2).mp3')?'Official (2).mp3':files[0]
   const mp3=files.filter(f=>f!==intro)
   if(intro)assert.ok(decodeURIComponent(await page.evaluate(()=>song.src)).endsWith('/'+intro))

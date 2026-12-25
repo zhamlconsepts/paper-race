@@ -2,13 +2,17 @@ const esbuild = require('esbuild')
 const fs = require('node:fs')
 const web=process.argv.includes('--web')
 const intro='Official (2).mp3'
-const music=web||!fs.existsSync('music')?[]:fs.readdirSync('music').filter(f=>/\.mp3$/i.test(f))
-if(music.includes(intro))music.unshift(...music.splice(music.indexOf(intro),1))
-const playlist=music.map(file=>'music/'+encodeURIComponent(file))
+const local=!web&&fs.existsSync('music')?fs.readdirSync('music').filter(f=>/\.mp3$/i.test(f)):[]
+if(local.includes(intro))local.unshift(...local.splice(local.indexOf(intro),1))
+// A clean checkout always has a soundtrack. Never publish the desktop library.
+const folder=local.length?'music':'soundtrack'
+const music=local.length?local:['menu.mp3','race.mp3','sprint.mp3']
+const playlist=music.map(file=>folder+'/'+encodeURIComponent(file))
 const base = {entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',target:'es2020',define:{PLAYLIST:JSON.stringify(playlist)}}
 // Publish only runtime assets. Local playlists stay in the desktop edition.
 if(web){
- fs.mkdirSync('dist',{recursive:true})
+ fs.mkdirSync('dist/soundtrack',{recursive:true})
+ for(const file of music)fs.copyFileSync('soundtrack/'+file,'dist/soundtrack/'+file)
  for(const file of ['index.html','race.css','style.css'])fs.copyFileSync(file,'dist/'+file)
  for(const [folder,pattern] of [['assets',/\.(png|woff2|svg)$/],['sound',/\.wav$/],['licenses',/\.txt$/]]){
   fs.mkdirSync('dist/'+folder,{recursive:true})
@@ -44,7 +48,7 @@ const [head,tail]=html.split('<script src="game.js"></script>')
 const output='Paper Rush.html'
 fs.writeFileSync(output,head)
 music.forEach((file,i)=>{
- const bytes=fs.readFileSync('music/'+file)
+ const bytes=fs.readFileSync(folder+'/'+file)
  fs.appendFileSync(output,'<script type="audio/mpeg" id="song-'+i+'">'+bytes.toString('base64')+'</script>\n')
 })
 fs.appendFileSync(output,'<script>'+script+'</script>'+tail)

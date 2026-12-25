@@ -37,13 +37,27 @@ export function quiet(){
  playing.clear()
 }
 
-// A single player keeps menu and race tracks mutually exclusive, including on restart.
+// Keep one audio element across scene changes so an interaction unlocks playback
+// for both the menu and the race, even when the countdown ends asynchronously.
 const music=new Audio()
 music.preload='auto'
-let bag=[],current=-1,scene='',level=0,fadeFrom=0,blob=null,failures=0
+const bundled=PLAYLIST
+let playlist=bundled,bag=[],current=-1,scene='',level=0,fadeFrom=0,blob=null,failures=0
+export const localTrackCount=()=>playlist===bundled?0:playlist.length
+export function setLocalTracks(files){
+ const chosen=Array.from(files).filter(f=>/\.mp3$/i.test(f.name))
+ if(files.length&&!chosen.length)return
+ const intro=chosen.findIndex(f=>f.name==='Official (2).mp3')
+ if(intro>0)chosen.unshift(...chosen.splice(intro,1))
+ const old=playlist
+ playlist=chosen.length?chosen.map(file=>URL.createObjectURL(file)):bundled
+ bag=[];failures=0;current=-1
+ if(scene!=='count')playSong(scene==='race'?nextSong():0)
+ if(old!==bundled)old.forEach(url=>URL.revokeObjectURL(url))
+}
 function nextSong(){
  if(!bag.length){
-  bag=PLAYLIST.map((_,i)=>i).slice(1)
+  bag=playlist.map((_,i)=>i).slice(1)
   for(let i=bag.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1))
    ;[bag[i],bag[j]]=[bag[j],bag[i]]
@@ -53,49 +67,51 @@ function nextSong(){
  return bag.pop()??0
 }
 function requestPlayback(){
- if(!PLAYLIST.length)return
- if(scene&&!(scene==='count'&&level===0)&&!document.hidden&&!pref.muted&&pref.music&&music.paused&&!music.ended){
-  // Autoplay can be blocked until a real input gesture.
-  music.play().catch(()=>{})
- }
+ if(!scene||scene==='count'&&level===0||document.hidden||pref.muted||!pref.music||!music.paused||music.ended)return
+ music.play().catch(err=>{
+  if(err.name==='NotAllowedError'&&music.paused&&!pref.muted&&pref.music)
+   document.documentElement.classList.add('needs-audio')
+ })
 }
 function playSong(index){
- if(!PLAYLIST.length)return
  music.pause()
  if(blob)URL.revokeObjectURL(blob)
  current=index;level=music.volume=0
- const encoded=document.getElementById('song-'+index)
+ const encoded=playlist===bundled&&document.getElementById('song-'+index)
  if(encoded){
   const data=atob(encoded.textContent),bytes=new Uint8Array(data.length)
   for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)
   blob=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))
- }
- music.src=blob||PLAYLIST[index]
+ }else blob=null
+ music.loop=scene==='menu'||playlist.length===1
+ music.src=blob||playlist[index]
  requestPlayback()
 }
-music.onplaying=()=>{failures=0}
-music.onended=()=>{if(scene!=='count')playSong(nextSong())}
-music.onerror=()=>{if(++failures<PLAYLIST.length&&scene!=='count')playSong(nextSong())}
+music.onplaying=()=>{failures=0;document.documentElement.classList.remove('needs-audio')}
+music.onended=()=>{if(scene==='race')playSong(nextSong())}
+music.onerror=()=>{if(++failures<playlist.length&&scene!=='count')playSong((current+1)%playlist.length)}
 export function musicScene(name){
- if(!PLAYLIST.length)return
- if(name==='count')fadeFrom=level
- if(name==='menu'&&scene!==name)playSong(0)
- if(name==='race'&&scene!==name)playSong(nextSong())
+ const previous=scene
  scene=name
- requestPlayback()
+ if(name==='count')fadeFrom=level
+ else if(name==='race')playSong(nextSong())
+ else if(previous!=='menu')playSong(0)
+ else requestPlayback()
 }
 export function audioSettings(){
  music.volume=pref.muted?0:pref.music/100*level
  motor.volume=gameGain()*pref.motor*.007
  for(const [clip,gain] of playing)clip.volume=effectsGain(gain)
- if(pref.muted||!pref.music||document.hidden)music.pause()
- else requestPlayback()
+ if(pref.muted||!pref.music||document.hidden){
+  music.pause()
+  document.documentElement.classList.remove('needs-audio')
+ }else requestPlayback()
 }
 export function musicTick(dt,pre,paused){
  if(scene==='count'){
   level=fadeFrom*Math.min(1,Math.max(0,(-pre-.28)/3.32))
   if(level===0&&!music.paused)music.pause()
- }else if(!music.paused)level=Math.min(1,level+dt/(scene==='menu'&&current===0?.72:1.65))
+ }else if(!music.paused)level=Math.min(1,level+dt/(scene==='menu'?.72:1.65))
  music.volume=pref.muted?0:pref.music/100*level*(paused?.48:1)
 }
-for(const event of ['pointerdown','keydown','visibilitychange'])document.addEventListener(event,audioSettings)
+for(const event of ['pointerdown','pointerup','click','keydown','visibilitychange'])document.addEventListener(event,audioSettings)
