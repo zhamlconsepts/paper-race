@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/russo-one": "^5.3.1",
+    "esbuild": "^0.25.10",
+    "playwright-core": "^1.55.0",
+    "three": "^0.180.0"
+  },
+  "name": "paper-rush",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "build:web": "node build.cjs --web",
+    "test": "node --test test/race.test.js"
+  }
+}

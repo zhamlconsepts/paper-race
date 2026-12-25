@@ -1,0 +1,12 @@
+node_modules/
+.scratch/
+*.dat
+Paper Rush.html
+Paper Rush.zip
+dist/
+.vercel/
+.env*
+music/
+game.js
+game.js.LEGAL.txt
+assets/menu-prompt.txt
